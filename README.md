@@ -1,144 +1,113 @@
-# Decodify: Decode December Online Preliminary Starter
+# Decodify: Frostbound Castle
 
-Decodify is a 2D Phaser 3 + TypeScript platformer starter kit for the **Decode December: Online Preliminary Hackathon** (5 hours, top 50 teams qualify for the Onsite Final).
+Our entry for the **Decode December: Online Preliminary Hackathon**. We built on the Decodify starter (Phaser 3 + TypeScript) and added a winter world: **Frostbound Castle**, with two new levels, ice that breaks under you, icicles that drop when you walk past, checkpoint flags, synth sound, and a sharper, cleaner presentation.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+> **Judges:** on Level Select press **`U`** to unlock every level, then **`3`** to jump straight into 2-1.
 
-## Prerequisites and quickstart
+## Quick start
 
-Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
+Requires **Node 22.12+**.
 
 ```bash
 npm install
 npm run dev
 ```
 
-On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
+Open the printed URL, press **Enter** on the title screen, and pick a level. `npm run check` runs the full submission gate.
 
-## Keep the name
+## What we added
 
-The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
+### New levels: World 2, Frostbound Castle
+
+| Level | Idea |
+| :--- | :--- |
+| **2-1 Frostgate Approach** | Teaches the two ice mechanics one at a time: a crumbling ice bridge over a chasm, then an icicle gallery. Ends with a moving-platform gap tuned to be fair on the first try. |
+| **2-2 Icicle Spire** | A climb over a bottomless drop: spring, moving platform, crumbling ice steps, and icicles you bait into falling before you pass. |
+
+Both levels use the new **frost** theme: night sky, stars, snowfall, and snow-capped castle stone instead of grass.
+
+### New mechanics and entities
+
+- **Crumbling ice** (`platform.crumbling`, `src/entities/CrumblingIce.ts`): cracks and wobbles when you land on it, shatters after 0.5 s, reforms after 2.5 s (and waits if you are standing in the spot).
+- **Falling icicles** (`hazard.icicle`, `src/entities/FallingIcicle.ts`): rattle when you pass underneath, drop, shatter on whatever they hit (ground, ice, platforms), and regrow. An icicle that falls into a pit breaks and regrows instead of falling forever.
+- **Checkpoint flags** (`checkpoint`, `src/entities/Checkpoint.ts`): touch one and the banner rises. After a death you respawn there instead of at the start, with a short blinking spawn shield so a patrolling enemy can't take a life on the first frame.
+
+### Fairness and bug fixes
+
+We play-tested like a player trying to break things, and fixed what we found:
+
+- **No score farming.** Coins and score now roll back on `R`, on *Restart* from the pause menu, and on death (to the level start or your last checkpoint). Collecting the same coins again can never add score twice.
+- **No falling off the start of a level.** The left and right edges of every level are walls; only pits kill.
+- **The timer keeps running across deaths**, so the time on the result screen is your real time for the level.
+- **2-1 final jump** was at the edge of the jump range. The moving platform now sits where a normal running jump reaches it.
+- **2-1 spring** was floating one tile above the ground. It now sits on the floor.
+- **Level Select** overlapped once there were two worlds. Cards are resized and the layout fits.
+- **Toasts** no longer fade out early when a new one replaces an older message.
+
+### Look and feel
+
+- **Sharp at any size.** The game renders at 2× (1920×1080) with the camera zoomed to match (`src/core/hiDpi.ts`), so text and edges stay crisp instead of being stretched by the browser.
+- **One clean font everywhere.** HUD, menus, and result screen use the same clean font. Notifications appear in a soft frosted pill instead of a black box.
+- **Frost-themed title and menus**, a result screen with clear stat columns and your level time.
+- **Synth sound effects** (`src/core/sfx.ts`): jump, coin, stomp, spring, hurt, ice crack/shatter, icicle drop, checkpoint, level complete. Made with the Web Audio API at runtime, no audio files.
 
 ## Controls
 
 | Action | Keys |
 | :--- | :--- |
 | Move | `A` / `D` or Left / Right |
-| Jump | `Space`, `W`, `Z`, or Up |
+| Jump (hold for higher) | `Space`, `W`, `Z`, or Up |
+| Drop through one-way platforms | `S` or Down |
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
+| Mute / unmute sound | `M`, or click *Sound on/off* in the HUD |
 | Unlock all levels (Level Select) | `U` |
-| Mute / unmute synth SFX | `M` (or click `SFX ON/OFF` in HUD) |
+| Quick-play a level (Level Select) | `1`–`9` |
 | Tuning panel | `~` (backtick) |
 | Erase saved progress | `R` twice on the title screen |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+Touch devices get on-screen controls automatically.
 
-## Hackathon rules and judging
+## AI features
 
-- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
-- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
-- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
-- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
+None. The game makes no network requests and runs fully offline; the optional AI client in `src/ai/client.ts` is left unused.
 
-### Scoring rubric (100% Base + Up to 15% Bonus)
+## Asset and audio credits
 
-| Criterion | Weight | What judges look for |
-| :--- | :---: | :--- |
-| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
-| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
-| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
-| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
-| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
+Everything is made by us at runtime: sprites, tiles, flags, particles, and backgrounds are drawn with the Canvas 2D API (`src/core/textures.ts`, `src/core/background.ts`), and every sound is synthesized with the Web Audio API (`src/core/sfx.ts`). No third-party assets.
 
-A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
-
-## What is in the box
-
-- **1-1 "First Steps"** and **1-2 "The Toolkit"**, plus `_template.json` for new levels.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
-
-## Project map
+## Project map (what changed)
 
 ```text
 src/
-  main.ts                 Phaser config + scene list
-  types.ts                shared, Phaser-free data types
-  ai/client.ts            optional OpenAI-compatible client (unused by default)
-  config/                 game size, depth, physics tuning, themes
-  core/                   event bus, entity registry, procedural art, animations
-  content/                hero spec + custom entity registrations
-  data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
-  levels/                 worlds.ts + world1/*.json
-  scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
-  systems/                input, save, run state, level builder
-  ui/                     Button, TuningPanel, TouchControls
-  utils/                  math, level validation
-public/
-  assets/                 custom character PNGs
-  audio/                  optional sound files (Challenge 11)
-scripts/
-  validate-levels.ts      level JSON validator
-  verify-submission.ts    one-command pre-submission check (npm run check)
-docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
+  core/hiDpi.ts            2x rendering + sharp text
+  core/sfx.ts              synth sound effects + mute
+  core/textures.ts         + snow stone tiles, crumbling ice, icicle, checkpoint flags
+  core/background.ts       + stars and snowfall for the frost theme
+  entities/CrumblingIce.ts breakable ice platform
+  entities/FallingIcicle.ts telegraphed falling hazard
+  entities/Checkpoint.ts   respawn flag
+  levels/world2/           2-1.json, 2-2.json
+  systems/GameState.ts     snapshots: rollback on retry/death, checkpoint, timer
+  scenes/                  GameScene (rules, camera, respawn), HUD, Level Select,
+                           Title, Pause, Result: restyled and fixed
+tests/unit/
+  frostbound.test.ts       world 2 registration, validation, theme, sound
+  runState.test.ts         no farming, checkpoint restore, timer rules
 ```
 
-## Common tasks
-
-| I want to... | Do this |
-| :--- | :--- |
-| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
-| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
-| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
-| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
-| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
-| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
-| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
-
-## Scripts and submission check
-
-Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
+## Scripts
 
 | Command | What it does |
 | :--- | :--- |
-| `npm run dev` | Start Vite dev server with hot reload |
-| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
-| `npm run build` | Type-check and build static files into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
+| `npm run dev` | Dev server with hot reload |
+| `npm run check` | Name check, secret scan, `validate`, `typecheck`, `test`, `build` |
+| `npm run build` | Type-check and build into `dist/` |
+| `npm run preview` | Serve the production build |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | Playwright smoke tests (`npx playwright install chromium` once) |
 | `npm run validate` | Validate every level JSON |
-| `npm run format` | Run Prettier across the project |
-
-## Deploying (optional)
-
-`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
-
-## Frostbound Castle Expansion (Hackathon Entry)
-
-### Added Levels (World 2: Frostbound Castle)
-- **2-1 "Frostgate Approach"** (`src/levels/world2/2-1.json`): Introduces the `frost` theme (winter night sky, stars, ambient snowfall), `Frostwatch` NPC dialogue, `platform.crumbling` bridges over chasms, and `hazard.icicle` ceiling traps.
-- **2-2 "Icicle Spire"** (`src/levels/world2/2-2.json`): Vertical spire ascent combining springs, moving platforms, crumbling ice staircases, and baited falling icicles.
-
-### Original Mechanics
-- **Crumbling Ice (`src/entities/CrumblingIce.ts`, `"platform.crumbling"`)**: Fragile ice blocks that crack and wobble when the player lands on top, shatter into frost particles after `520 ms`, and safely reform after `2500 ms` (waiting if the player overlaps the respawn zone).
-- **Falling Icicle (`src/entities/FallingIcicle.ts`, `"hazard.icicle"`)**: Ceiling-mounted icicles that detect the player passing below, rattle as a `280 ms` telegraph, drop under gravity, shatter on solid ground, and regrow after `3000 ms`.
-
-### Polish, Audio, and HUD
-- **Procedural Synth Audio (`src/core/sfx.ts`)**: Zero-dependency Web Audio API sound effects for jumping, collecting coins, stomping enemies, springs, hurt, ice cracking/shattering, icicle drops, and level completion. Press `M` or click `SFX ON/OFF` in the HUD to mute/unmute (persisted in `localStorage`).
-- **Frostbound Visuals & HUD (`src/config/theme.ts`, `src/core/textures.ts`, `src/core/background.ts`, `src/scenes/HudScene.ts`)**: Added `frost` theme with twinkling stars and snowfall particles, procedural Canvas 2D textures for crumbling ice and icicles, and a live level speedrun timer (`MM:SS.t`) + mute status in the HUD.
-
-### Asset & Audio Credits
-- All sprites, tiles, particles, and sound effects are procedurally generated at runtime via the Canvas 2D API and Web Audio API (no external third-party assets).
 
 ## Note for organizers and judges
 
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
+The original starter brief is in [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md). On Level Select, press **`U`** to unlock every level immediately.
