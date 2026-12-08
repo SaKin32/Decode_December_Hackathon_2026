@@ -55,6 +55,11 @@ export class FallingIcicle extends Phaser.Physics.Arcade.Sprite {
 
   override preUpdate(time: number, delta: number): void {
     super.preUpdate(time, delta);
+    // Fell past the bottom of the level (e.g. into a pit): break and regrow.
+    if (this.icicleState === 'falling' && this.y > this.scene.physics.world.bounds.bottom + 64) {
+      this.shatter();
+      return;
+    }
     if (this.icicleState !== 'hanging') return;
 
     const gameScene = this.scene as GameScene;

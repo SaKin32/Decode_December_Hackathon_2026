@@ -4,6 +4,12 @@ export const GAME = {
   /** Internal render resolution. The canvas is scaled to fit the window. */
   WIDTH: 960,
   HEIGHT: 540,
+  /**
+   * The canvas is drawn this many times larger than WIDTH x HEIGHT, and every
+   * camera is zoomed to match, so text and art stay sharp on big screens.
+   * Layout code keeps using WIDTH/HEIGHT. See `src/core/hiDpi.ts`.
+   */
+  RENDER_SCALE: 2,
   /** Size of one tile, in pixels. */
   TILE_SIZE: 32,
   /** Physics steps per second. */

@@ -1,4 +1,5 @@
 import { registerEntity } from '@/core/Registry';
+import { Checkpoint } from '@/entities/Checkpoint';
 import { Coin } from '@/entities/Coin';
 import { CrumblingIce } from '@/entities/CrumblingIce';
 import { FallingIcicle } from '@/entities/FallingIcicle';
@@ -62,6 +63,12 @@ registerEntity('hazard.icicle', (scene, spec) => {
     triggerRangeY: spec.triggerRangeY !== undefined ? Number(spec.triggerRangeY) : undefined,
     respawnMs: spec.respawnMs !== undefined ? Number(spec.respawnMs) : undefined,
   });
+});
+
+// Checkpoint flag. Touch it and you respawn here after a death.
+registerEntity('checkpoint', (scene, spec) => {
+  const message = typeof spec.message === 'string' ? spec.message : '';
+  return new Checkpoint(scene, spec.x, spec.y, message, scene.levelDef?.id ?? '');
 });
 
 // TODO(workshop): register your NPC here (challenge 1).

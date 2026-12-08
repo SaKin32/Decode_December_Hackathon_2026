@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { Button } from '@/ui/Button';
+import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
 
 /** Pause overlay. Runs above the frozen game scene. */
@@ -41,9 +42,9 @@ export class PauseScene extends Phaser.Scene {
     new Button(this, GAME.WIDTH / 2, 352, 'Quit to level select', { onClick: () => this.quit() });
 
     this.add
-      .text(GAME.WIDTH / 2, 424, 'ESC / P  resume      R  restart      Q  quit', {
-        fontFamily: GAME.MONO,
-        fontSize: '13px',
+      .text(GAME.WIDTH / 2, 424, 'Esc / P resume   ·   R restart   ·   Q quit', {
+        fontFamily: GAME.FONT,
+        fontSize: '15px',
         color: '#c9d6e8',
       })
       .setOrigin(0.5)
@@ -65,7 +66,9 @@ export class PauseScene extends Phaser.Scene {
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);
     manager.stop(SCENES.GAME);
-    manager.start(SCENES.GAME, { levelId: this.levelId });
+    // Same as pressing R in game: score and coins go back to the level start.
+    gameState.retryLevel();
+    manager.start(SCENES.GAME, { levelId: this.levelId, mode: 'retry' });
   }
 
   private quit(): void {

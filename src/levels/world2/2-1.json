@@ -27,8 +27,8 @@
     ".....................=====......................................",
     "...............................................=====............",
     "................................................................",
-    "..........................................S.....................",
-    "......................................................##########",
+    "................................................................",
+    "..........................................S...........##########",
     "##############....##################...#######........##########",
     "##############....##################...#######........##########"
   ],
@@ -40,32 +40,140 @@
       "name": "Frostwatch",
       "lines": [
         "Welcome to the Frostbound Castle gates.",
-        "Blue ice bridges crack beneath your boots—keep moving!",
-        "Listen for the rattle of icicles hanging overhead."
+        "Blue ice bridges crack beneath your boots, keep moving!",
+        "Listen for the rattle of icicles hanging overhead.",
+        "Touch a flag and you'll come back there if you fall."
       ]
     },
-    { "type": "coin", "x": 10, "y": 13 },
-    { "type": "coin", "x": 11, "y": 13 },
-    { "type": "platform.crumbling", "x": 14, "y": 14 },
-    { "type": "platform.crumbling", "x": 15, "y": 14 },
-    { "type": "platform.crumbling", "x": 16, "y": 14 },
-    { "type": "platform.crumbling", "x": 17, "y": 14 },
-    { "type": "coin", "x": 15, "y": 12 },
-    { "type": "coin", "x": 16, "y": 12 },
-    { "type": "enemy.walker", "x": 24, "y": 13 },
-    { "type": "coin", "x": 22, "y": 8 },
-    { "type": "coin", "x": 23, "y": 8 },
-    { "type": "coin", "x": 24, "y": 8 },
-    { "type": "hazard.icicle", "x": 34, "y": 4 },
-    { "type": "hazard.icicle", "x": 39, "y": 4 },
-    { "type": "coin", "x": 36, "y": 13 },
-    { "type": "coin", "x": 37, "y": 13 },
-    { "type": "platform.crumbling", "x": 44, "y": 12 },
-    { "type": "platform.crumbling", "x": 45, "y": 12 },
-    { "type": "coin", "x": 48, "y": 9 },
-    { "type": "coin", "x": 49, "y": 9 },
-    { "type": "platform.moving", "x": 51, "y": 13, "dx": 2, "dy": 0, "speed": 70 },
-    { "type": "enemy.walker", "x": 57, "y": 12 },
-    { "type": "goal", "x": 61, "y": 12 }
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 13
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 14,
+      "y": 14
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 15,
+      "y": 14
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 16,
+      "y": 14
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 17,
+      "y": 14
+    },
+    {
+      "type": "coin",
+      "x": 15,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 16,
+      "y": 12
+    },
+    {
+      "type": "enemy.walker",
+      "x": 24,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 22,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 23,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 24,
+      "y": 8
+    },
+    {
+      "type": "hazard.icicle",
+      "x": 34,
+      "y": 4
+    },
+    {
+      "type": "hazard.icicle",
+      "x": 39,
+      "y": 4
+    },
+    {
+      "type": "coin",
+      "x": 36,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 37,
+      "y": 13
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 44,
+      "y": 12
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 45,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 48,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 49,
+      "y": 9
+    },
+    {
+      "type": "platform.moving",
+      "x": 49,
+      "y": 13,
+      "dx": 2,
+      "dy": 0,
+      "speed": 70
+    },
+    {
+      "type": "enemy.walker",
+      "x": 57,
+      "y": 12
+    },
+    {
+      "type": "goal",
+      "x": 61,
+      "y": 12
+    },
+    {
+      "type": "checkpoint",
+      "x": 26,
+      "y": 13,
+      "message": "Past the ice bridge"
+    },
+    {
+      "type": "checkpoint",
+      "x": 41,
+      "y": 13,
+      "message": "Through the icicle gallery"
+    }
   ]
 }

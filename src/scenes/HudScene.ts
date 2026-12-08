@@ -19,8 +19,10 @@ export class HudScene extends Phaser.Scene {
   private livesText!: Phaser.GameObjects.Text;
   private timerText!: Phaser.GameObjects.Text;
   private muteText!: Phaser.GameObjects.Text;
-  private toast!: Phaser.GameObjects.Text;
-  private elapsedMs = 0;
+  private toast!: Phaser.GameObjects.Container;
+  private toastText!: Phaser.GameObjects.Text;
+  private toastPanel!: Phaser.GameObjects.Graphics;
+  private toastTimer?: Phaser.Time.TimerEvent;
   private timerActive = true;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
@@ -30,7 +32,7 @@ export class HudScene extends Phaser.Scene {
     super(SCENES.HUD);
   }
 
-  create(data: { levelId?: string }): void {
+  create(data: { levelId?: string; mode?: 'fresh' | 'retry' | 'respawn' }): void {
     this.levelId = data.levelId ?? gameState.currentLevelId;
     const level = getLevel(this.levelId);
 
@@ -48,11 +50,10 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud);
 
     this.scoreText = this.add
-      .text(136, 27, '', { fontFamily: GAME.MONO, fontSize: '14px', color: '#dbe7ff' })
+      .text(136, 27, '', { fontFamily: GAME.FONT, fontSize: '16px', fontStyle: 'bold', color: '#dbe7ff' })
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
-    this.elapsedMs = 0;
     this.timerActive = true;
 
     this.add
@@ -67,8 +68,8 @@ export class HudScene extends Phaser.Scene {
 
     this.timerText = this.add
       .text(GAME.WIDTH / 2, 34, '00:00.0', {
-        fontFamily: GAME.MONO,
-        fontSize: '12px',
+        fontFamily: GAME.FONT,
+        fontSize: '13px',
         color: '#9ee4ff',
       })
       .setOrigin(0.5, 0)
@@ -80,9 +81,9 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud);
 
     this.muteText = this.add
-      .text(GAME.WIDTH - 78, 27, isMuted() ? 'SFX OFF' : 'SFX ON', {
-        fontFamily: GAME.MONO,
-        fontSize: '12px',
+      .text(GAME.WIDTH - 78, 27, isMuted() ? 'Sound off' : 'Sound on', {
+        fontFamily: GAME.FONT,
+        fontSize: '13px',
         color: isMuted() ? '#9fb4cc' : '#7ef2d0',
       })
       .setOrigin(0.5)
@@ -95,7 +96,7 @@ export class HudScene extends Phaser.Scene {
 
     this.add
       .text(GAME.WIDTH - 24, 27, '❚❚', {
-        fontFamily: GAME.MONO,
+        fontFamily: GAME.FONT,
         fontSize: '16px',
         color: '#ffffff',
       })
@@ -104,17 +105,20 @@ export class HudScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.pauseGame());
 
-    this.toast = this.add
-      .text(GAME.WIDTH / 2, GAME.HEIGHT - 74, '', {
+    // Notifications: a soft frosted pill near the bottom of the screen.
+    this.toastPanel = this.add.graphics();
+    this.toastText = this.add
+      .text(0, 0, '', {
         fontFamily: GAME.FONT,
-        fontSize: '16px',
-        color: '#ffffff',
-        backgroundColor: '#0b1220cc',
-        padding: { x: 14, y: 8 },
+        fontSize: '17px',
+        color: '#f4fbff',
         align: 'center',
-        wordWrap: { width: 620 },
+        wordWrap: { width: 600 },
       })
       .setOrigin(0.5)
+      .setShadow(0, 1, '#00000080', 2);
+    this.toast = this.add
+      .container(GAME.WIDTH / 2, GAME.HEIGHT - 70, [this.toastPanel, this.toastText])
       .setDepth(DEPTH.hud)
       .setAlpha(0);
 
@@ -131,7 +135,10 @@ export class HudScene extends Phaser.Scene {
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
-    if (level?.hint) {
+    // The level hint only on a fresh start; after a death, say where you are.
+    if (data.mode === 'respawn' && gameState.checkpoint) {
+      this.time.delayedCall(250, () => this.showToast('Back at your last checkpoint'));
+    } else if (data.mode !== 'respawn' && level?.hint) {
       this.time.delayedCall(400, () => this.showToast(level.hint ?? ''));
     }
 
@@ -147,10 +154,10 @@ export class HudScene extends Phaser.Scene {
     });
   }
 
-  override update(_time: number, delta: number): void {
-    if (!this.timerActive || this.scene.isPaused(SCENES.GAME)) return;
-    this.elapsedMs += delta;
-    const totalTenths = Math.floor(this.elapsedMs / 100);
+  override update(): void {
+    if (!this.timerActive) return;
+    // The game scene owns the clock (it survives respawns); we just show it.
+    const totalTenths = Math.floor(gameState.elapsedMs / 100);
     const tenths = totalTenths % 10;
     const totalSecs = Math.floor(totalTenths / 10);
     const secs = totalSecs % 60;
@@ -161,13 +168,13 @@ export class HudScene extends Phaser.Scene {
   }
 
   private refreshMute(muted: boolean): void {
-    this.muteText.setText(muted ? 'SFX OFF' : 'SFX ON');
+    this.muteText.setText(muted ? 'Sound off' : 'Sound on');
     this.muteText.setColor(muted ? '#9fb4cc' : '#7ef2d0');
   }
 
   private refreshStats(): void {
     this.coinsText.setText(`${gameState.coins}`);
-    this.scoreText.setText(`SCORE ${gameState.score}`);
+    this.scoreText.setText(`Score ${gameState.score}`);
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);
@@ -175,18 +182,39 @@ export class HudScene extends Phaser.Scene {
 
   private showToast(text: string): void {
     this.tweens.killTweensOf(this.toast);
-    this.toast.setText(text).setAlpha(0);
+    // A newer message must not be faded out by the previous one's timer.
+    this.toastTimer?.remove();
+    this.toastText.setText(text);
+    this.drawToastPanel();
+    this.toast.setAlpha(0).setY(GAME.HEIGHT - 58);
+    if (!text) return;
 
     this.tweens.add({
       targets: this.toast,
       alpha: 1,
-      duration: 180,
+      y: GAME.HEIGHT - 70,
+      duration: 220,
+      ease: 'Back.easeOut',
       onComplete: () => {
-        this.time.delayedCall(4200, () => {
+        this.toastTimer = this.time.delayedCall(3600, () => {
           this.tweens.add({ targets: this.toast, alpha: 0, duration: 400 });
         });
       },
     });
+  }
+
+  private drawToastPanel(): void {
+    const w = this.toastText.width + 44;
+    const h = this.toastText.height + 22;
+    const g = this.toastPanel;
+    g.clear();
+    g.fillStyle(0x0e1a2b, 0.82);
+    g.fillRoundedRect(-w / 2, -h / 2, w, h, h / 2 > 20 ? 18 : h / 2);
+    g.lineStyle(1.5, 0x9ee4ff, 0.55);
+    g.strokeRoundedRect(-w / 2, -h / 2, w, h, h / 2 > 20 ? 18 : h / 2);
+    // a thin highlight along the top edge, like frost on glass
+    g.lineStyle(1, 0xffffff, 0.18);
+    g.lineBetween(-w / 2 + 18, -h / 2 + 3, w / 2 - 18, -h / 2 + 3);
   }
 
   private pauseGame(): void {

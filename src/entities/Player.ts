@@ -163,6 +163,22 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return true;
   }
 
+  /**
+   * Spawn protection: blink and ignore hits for `ms`. Used after a respawn so
+   * a patrolling enemy can never take your last life on the very first frame.
+   */
+  shield(ms: number, time: number): void {
+    this.invulnUntil = time + ms;
+    this.scene.tweens.add({
+      targets: this,
+      alpha: 0.35,
+      duration: 90,
+      yoyo: true,
+      repeat: Math.max(1, Math.floor(ms / 180) - 1),
+      onComplete: () => this.setAlpha(1),
+    });
+  }
+
   /** Death animation. The scene decides when to restart. */
   kill(): void {
     if (this.dead) return;

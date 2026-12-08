@@ -81,7 +81,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const theme = resolveTheme('meadow');
+    const theme = resolveTheme('frost');
     createBackground(this, theme, GAME.WIDTH);
 
     const centerX = GAME.WIDTH / 2;
@@ -99,12 +99,14 @@ export class TitleScene extends Phaser.Scene {
       .setShadow(0, 6, '#00000055', 12);
 
     this.add
-      .text(centerX, 214, 'a platformer starter kit', {
+      .text(centerX, 214, 'climb the frozen castle before the ice gives way', {
         fontFamily: GAME.FONT,
         fontSize: '20px',
         color: '#eaf3ff',
       })
-      .setOrigin(0.5);
+      .setOrigin(0.5)
+      .setShadow(0, 2, '#00000088', 4);
+
 
     const hero = this.add.sprite(centerX, 300, PLAYER_SPEC.texture, 0).setScale(3);
     hero.play('player-run');
@@ -130,19 +132,19 @@ export class TitleScene extends Phaser.Scene {
       .text(
         centerX,
         444,
-        'A / D or ← →   move        SPACE   jump        ESC   pause        ~   tuning',
+        'A / D or ← →  move   ·   Space  jump   ·   Esc  pause   ·   M  mute',
         {
-          fontFamily: GAME.MONO,
-          fontSize: '13px',
+          fontFamily: GAME.FONT,
+          fontSize: '15px',
           color: '#dbe7ff',
         },
       )
       .setOrigin(0.5);
 
     this.footer = this.add
-      .text(centerX, GAME.HEIGHT - 28, 'Workshop build 0.1   ·   R resets saved progress', {
-        fontFamily: GAME.MONO,
-        fontSize: '12px',
+      .text(centerX, GAME.HEIGHT - 28, 'Frostbound Castle edition   ·   R resets saved progress', {
+        fontFamily: GAME.FONT,
+        fontSize: '13px',
         color: '#c9d6e8',
       })
       .setOrigin(0.5);
@@ -163,7 +165,7 @@ export class TitleScene extends Phaser.Scene {
       this.footer.setText('Press R again to erase saved progress').setColor('#ffb4b4');
       this.time.delayedCall(2500, () => {
         this.resetArmed = false;
-        this.footer.setText('Workshop build 0.1   ·   R resets saved progress').setColor('#c9d6e8');
+        this.footer.setText('Frostbound Castle edition   ·   R resets saved progress').setColor('#c9d6e8');
       });
       return;
     }

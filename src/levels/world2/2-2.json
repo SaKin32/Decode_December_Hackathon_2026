@@ -46,29 +46,140 @@
         "The spire's beacon awaits at the summit!"
       ]
     },
-    { "type": "hazard.icicle", "x": 13, "y": 5 },
-    { "type": "hazard.icicle", "x": 18, "y": 5 },
-    { "type": "hazard.icicle", "x": 23, "y": 5 },
-    { "type": "coin", "x": 15, "y": 15 },
-    { "type": "coin", "x": 20, "y": 15 },
-    { "type": "enemy.walker", "x": 16, "y": 15 },
-    { "type": "platform.crumbling", "x": 31, "y": 12 },
-    { "type": "platform.crumbling", "x": 32, "y": 12 },
-    { "type": "coin", "x": 35, "y": 9 },
-    { "type": "coin", "x": 36, "y": 9 },
-    { "type": "coin", "x": 37, "y": 9 },
-    { "type": "platform.moving", "x": 40, "y": 11, "dx": 4, "dy": 0, "speed": 85 },
-    { "type": "platform.crumbling", "x": 47, "y": 11 },
-    { "type": "platform.crumbling", "x": 48, "y": 11 },
-    { "type": "platform.crumbling", "x": 51, "y": 12 },
-    { "type": "platform.crumbling", "x": 52, "y": 12 },
-    { "type": "platform.crumbling", "x": 55, "y": 12 },
-    { "type": "platform.crumbling", "x": 56, "y": 12 },
-    { "type": "hazard.icicle", "x": 55, "y": 5 },
-    { "type": "hazard.icicle", "x": 58, "y": 5 },
-    { "type": "coin", "x": 53, "y": 10 },
-    { "type": "coin", "x": 54, "y": 10 },
-    { "type": "enemy.walker", "x": 61, "y": 11 },
-    { "type": "goal", "x": 65, "y": 11 }
+    {
+      "type": "hazard.icicle",
+      "x": 13,
+      "y": 5
+    },
+    {
+      "type": "hazard.icicle",
+      "x": 18,
+      "y": 5
+    },
+    {
+      "type": "hazard.icicle",
+      "x": 23,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 15,
+      "y": 15
+    },
+    {
+      "type": "coin",
+      "x": 20,
+      "y": 15
+    },
+    {
+      "type": "enemy.walker",
+      "x": 16,
+      "y": 15
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 31,
+      "y": 12
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 32,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 35,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 36,
+      "y": 9
+    },
+    {
+      "type": "coin",
+      "x": 37,
+      "y": 9
+    },
+    {
+      "type": "platform.moving",
+      "x": 40,
+      "y": 11,
+      "dx": 4,
+      "dy": 0,
+      "speed": 85
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 47,
+      "y": 11
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 48,
+      "y": 11
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 51,
+      "y": 12
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 52,
+      "y": 12
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 55,
+      "y": 12
+    },
+    {
+      "type": "platform.crumbling",
+      "x": 56,
+      "y": 12
+    },
+    {
+      "type": "hazard.icicle",
+      "x": 55,
+      "y": 5
+    },
+    {
+      "type": "hazard.icicle",
+      "x": 58,
+      "y": 5
+    },
+    {
+      "type": "coin",
+      "x": 53,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 54,
+      "y": 10
+    },
+    {
+      "type": "enemy.walker",
+      "x": 61,
+      "y": 11
+    },
+    {
+      "type": "goal",
+      "x": 65,
+      "y": 11
+    },
+    {
+      "type": "checkpoint",
+      "x": 27,
+      "y": 14,
+      "message": "At the foot of the spire"
+    },
+    {
+      "type": "checkpoint",
+      "x": 36,
+      "y": 9,
+      "message": "Halfway up"
+    }
   ]
 }

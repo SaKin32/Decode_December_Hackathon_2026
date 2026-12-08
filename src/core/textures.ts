@@ -28,6 +28,10 @@ export const TEX = {
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
   tileOneway: 'tile-oneway',
+  tileSnow: 'tile-snow',
+  tileStone: 'tile-stone',
+  flagOff: 'flag-off',
+  flagOn: 'flag-on',
 } as const;
 
 /** The hero sheet is 8 frames of 32×32, laid out left to right. */
@@ -512,12 +516,95 @@ function drawHero(ctx: Ctx): void {
   for (let i = 0; i < HERO_FRAME_COUNT; i++) drawFrame(i);
 }
 
+/* ------------------------------------------------------- frostbound build */
+
+/** Frozen castle stone: cold blue-grey blocks with mortar lines. */
+function drawStone(ctx: Ctx): void {
+  ctx.fillStyle = '#3d5573';
+  ctx.fillRect(0, 0, 32, 32);
+  ctx.fillStyle = '#4a6688';
+  ctx.fillRect(1, 1, 14, 14);
+  ctx.fillRect(17, 1, 14, 14);
+  ctx.fillRect(1, 17, 6, 14);
+  ctx.fillRect(9, 17, 14, 14);
+  ctx.fillRect(25, 17, 6, 14);
+  const rand = seededRandom(19);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+  for (let i = 0; i < 6; i++) {
+    ctx.fillRect(Math.floor(rand() * 28), Math.floor(rand() * 28), 3, 1);
+  }
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+  ctx.fillRect(0, 15, 32, 2);
+  ctx.fillRect(15, 0, 2, 15);
+  ctx.fillRect(7, 17, 2, 15);
+  ctx.fillRect(23, 17, 2, 15);
+}
+
+/** Stone with a snow cap and a few frozen drips. */
+function drawSnowTop(ctx: Ctx): void {
+  drawStone(ctx);
+  ctx.fillStyle = '#dff3ff';
+  ctx.fillRect(0, 0, 32, 8);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 32, 4);
+  ctx.fillStyle = '#b9dcf2';
+  ctx.fillRect(0, 7, 32, 2);
+  ctx.fillStyle = '#dff3ff';
+  ctx.fillRect(4, 8, 3, 3);
+  ctx.fillRect(14, 8, 4, 4);
+  ctx.fillRect(15, 12, 2, 2);
+  ctx.fillRect(25, 8, 3, 2);
+}
+
+/** Checkpoint flag: an ice-blue banner on a pole. Lit = glowing, raised. */
+function drawFlag(ctx: Ctx, lit: boolean): void {
+  ctx.clearRect(0, 0, 32, 64);
+  // snowy base
+  ctx.fillStyle = '#dff3ff';
+  rounded(ctx, 5, 58, 22, 6, 3);
+  ctx.fill();
+  // pole
+  ctx.fillStyle = '#c9d6e8';
+  ctx.fillRect(9, 6, 3, 54);
+  ctx.fillStyle = '#8fa3bd';
+  ctx.fillRect(11, 6, 1, 54);
+  // finial
+  ctx.fillStyle = lit ? '#ffe9a8' : '#9fb4cc';
+  circle(ctx, 10.5, 5, 4);
+  ctx.fill();
+  // banner (raised to the top when lit, drooping half-way when not)
+  const top = lit ? 9 : 26;
+  ctx.fillStyle = lit ? '#7ae2ff' : '#5d6f86';
+  ctx.beginPath();
+  ctx.moveTo(12, top);
+  ctx.lineTo(30, top + 4);
+  ctx.lineTo(24, top + 9);
+  ctx.lineTo(30, top + 15);
+  ctx.lineTo(12, top + 17);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = lit ? '#c8f1ff' : '#7d8ea6';
+  ctx.fillRect(12, top + 2, 10, 3);
+  // snowflake on the banner
+  ctx.fillStyle = lit ? '#ffffff' : '#9fb4cc';
+  ctx.fillRect(17, top + 6, 1, 7);
+  ctx.fillRect(14, top + 9, 7, 1);
+  ctx.fillRect(15, top + 7, 1, 1);
+  ctx.fillRect(19, top + 7, 1, 1);
+  ctx.fillRect(15, top + 11, 1, 1);
+  ctx.fillRect(19, top + 11, 1, 1);
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.tileDirt, 32, 32, drawDirt);
   makeCanvas(scene, TEX.tileGrass, 32, 32, drawGrassTop);
   makeCanvas(scene, TEX.tileOneway, 32, 32, drawOneway);
+  makeCanvas(scene, TEX.tileStone, 32, 32, drawStone);
+  makeCanvas(scene, TEX.tileSnow, 32, 32, drawSnowTop);
+  makeCanvas(scene, TEX.flagOff, 32, 64, (ctx) => drawFlag(ctx, false));
+  makeCanvas(scene, TEX.flagOn, 32, 64, (ctx) => drawFlag(ctx, true));
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);

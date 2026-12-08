@@ -7,6 +7,7 @@ import { bus } from '@/core/EventBus';
 import { playSfx, toggleMute } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
+import { Checkpoint } from '@/entities/Checkpoint';
 import type { Coin } from '@/entities/Coin';
 import { CrumblingIce } from '@/entities/CrumblingIce';
 import type { Enemy } from '@/entities/Enemy';
@@ -31,10 +32,20 @@ export interface WorldGroups {
   hazards: Phaser.Physics.Arcade.StaticGroup;
   icicles: Phaser.Physics.Arcade.Group;
   platforms: Phaser.Physics.Arcade.Group;
+  checkpoints: Phaser.Physics.Arcade.StaticGroup;
 }
+
+/**
+ * How the scene was entered:
+ *  - `fresh`   from level select / next level (new attempt, new snapshot)
+ *  - `retry`   the player pressed R (state already rolled back)
+ *  - `respawn` after a death (back to the last checkpoint)
+ */
+export type EntryMode = 'fresh' | 'retry' | 'respawn';
 
 interface GameSceneData {
   levelId?: string;
+  mode?: EntryMode;
 }
 
 /**
@@ -72,7 +83,8 @@ export class GameScene extends Phaser.Scene {
     this.finished = false;
     this.dying = false;
     this.platformPrev.clear();
-    gameState.startLevel(def.id);
+    const mode: EntryMode = data.mode ?? 'fresh';
+    if (mode === 'fresh') gameState.beginLevel(def.id);
     input.clearTransient();
 
     this.physics.world.gravity.y = TUNING.gravity;
@@ -88,19 +100,34 @@ export class GameScene extends Phaser.Scene {
       hazards: this.physics.add.staticGroup(),
       icicles: this.physics.add.group({ allowGravity: false }),
       platforms: this.physics.add.group({ allowGravity: false }),
+      checkpoints: this.physics.add.staticGroup(),
     };
 
     this.level = new LevelManager(this, def);
     this.level.build();
 
-    const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
+    this.restoreClearedObjects();
+
+    const checkpoint = mode === 'respawn' ? gameState.checkpoint : null;
+    const spawn = checkpoint ?? this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
     this.player = createPlayer(this, spawn.x, spawn.y);
+
+    // Walls on the left and right edge of the level; the bottom stays open so
+    // pits still kill. (Walking off the start of a level used to cost a life.)
+    this.physics.world.setBoundsCollision(true, true, false, false);
+    this.player.body.setCollideWorldBounds(true);
+    if (mode === 'respawn') this.player.shield(1500, this.time.now);
+
+    for (const child of this.groups.checkpoints.getChildren()) {
+      const flag = child as Checkpoint;
+      if (gameState.checkpoint?.id === flag.id) flag.activate(false);
+    }
 
     this.setupCamera();
     this.setupCollisions();
 
     // HUD is a parallel scene so it never scrolls or fades with the camera.
-    this.scene.launch(SCENES.HUD, { levelId: def.id });
+    this.scene.launch(SCENES.HUD, { levelId: def.id, mode });
     this.scene.bringToTop(SCENES.HUD);
 
     bus.emit('level:started', {
@@ -126,8 +153,11 @@ export class GameScene extends Phaser.Scene {
 
     // Live-tunable gravity.
     this.physics.world.gravity.y = TUNING.gravity;
+    this.followPlayer(0.14);
 
-    if (this.finished || this.dying) return;
+    if (this.finished) return;
+    gameState.elapsedMs += delta;
+    if (this.dying) return;
 
     this.player.update(time, delta);
     this.carryRiders();
@@ -139,10 +169,45 @@ export class GameScene extends Phaser.Scene {
 
   private setupCamera(): void {
     const cam = this.cameras.main;
-    cam.setBounds(0, 0, this.level.widthPx, Math.max(this.level.heightPx, GAME.HEIGHT));
-    cam.startFollow(this.player, true, 0.14, 0.14);
-    cam.setDeadzone(150, 90);
+    this.followPlayer(1);
     cam.fadeIn(220, 0, 0, 0);
+  }
+
+  /**
+   * Camera follow with a deadzone, clamped to the level.
+   *
+   * Done by hand because the cameras are zoomed with a top-left origin for
+   * sharp rendering (see `core/hiDpi.ts`), and Phaser's built-in follow and
+   * bounds assume a centred origin. Works in logical 960x540 units.
+   */
+  private followPlayer(lerp: number): void {
+    const cam = this.cameras.main;
+    const viewW = GAME.WIDTH;
+    const viewH = GAME.HEIGHT;
+    const halfDeadW = 75;
+    const halfDeadH = 45;
+
+    let targetX = cam.scrollX;
+    let targetY = cam.scrollY;
+    const centerX = cam.scrollX + viewW / 2;
+    const centerY = cam.scrollY + viewH / 2;
+    const { x, y } = this.player;
+
+    if (lerp >= 1) {
+      targetX = x - viewW / 2;
+      targetY = y - viewH / 2;
+    } else {
+      if (x > centerX + halfDeadW) targetX += x - (centerX + halfDeadW);
+      else if (x < centerX - halfDeadW) targetX += x - (centerX - halfDeadW);
+      if (y > centerY + halfDeadH) targetY += y - (centerY + halfDeadH);
+      else if (y < centerY - halfDeadH) targetY += y - (centerY - halfDeadH);
+    }
+
+    const maxX = Math.max(0, this.level.widthPx - viewW);
+    const maxY = Math.max(0, Math.max(this.level.heightPx, viewH) - viewH);
+    const nextX = Phaser.Math.Clamp(cam.scrollX + (targetX - cam.scrollX) * lerp, 0, maxX);
+    const nextY = Phaser.Math.Clamp(cam.scrollY + (targetY - cam.scrollY) * lerp, 0, maxY);
+    cam.setScroll(nextX, nextY);
   }
 
   private setupCollisions(): void {
@@ -175,12 +240,20 @@ export class GameScene extends Phaser.Scene {
       this.killPlayer();
     });
 
-    this.physics.add.collider(this.groups.icicles, this.level.solids, (object) => {
+    // Icicles break on anything they land on: ground, ice, platforms, ledges.
+    const shatterIcicle = (object: unknown) => {
       if (object instanceof FallingIcicle) object.shatter();
-    });
+    };
+    this.physics.add.collider(this.groups.icicles, this.level.solids, shatterIcicle);
+    this.physics.add.collider(this.groups.icicles, this.level.oneways, shatterIcicle);
+    this.physics.add.collider(this.groups.icicles, this.groups.platforms, shatterIcicle);
 
     this.physics.add.overlap(this.player, this.groups.icicles, (_p, object) => {
       if (object instanceof FallingIcicle && object.isDangerous()) this.killPlayer();
+    });
+
+    this.physics.add.overlap(this.player, this.groups.checkpoints, (_p, object) => {
+      this.reachCheckpoint(object as Checkpoint);
     });
 
     this.physics.add.overlap(this.player, this.groups.springs, (_p, object) => {
@@ -202,7 +275,9 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-ESC', () => this.pauseGame());
     this.input.keyboard?.on('keydown-P', () => this.pauseGame());
     this.input.keyboard?.on('keydown-R', () => {
-      if (!this.finished) this.scene.restart({ levelId: this.levelDef.id });
+      if (this.finished) return;
+      gameState.retryLevel();
+      this.scene.restart({ levelId: this.levelDef.id, mode: 'retry' });
     });
     this.input.keyboard?.on('keydown-BACKTICK', () => {
       if (!this.tuning) this.tuning = new TuningPanel(this);
@@ -219,6 +294,7 @@ export class GameScene extends Phaser.Scene {
 
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
+    gameState.markCleared(String(coin.getData('spawnKey')));
     gameState.addCoin();
     playSfx('coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
@@ -231,6 +307,7 @@ export class GameScene extends Phaser.Scene {
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
 
     if (stomping) {
+      gameState.markCleared(String(enemy.getData('spawnKey')));
       enemy.kill();
       player.bounce();
       gameState.addScore(enemy.points);
@@ -268,9 +345,41 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.shake(140, 0.009);
 
     this.time.delayedCall(780, () => {
-      if (alive) this.scene.restart({ levelId: this.levelDef.id });
-      else this.gameOver();
+      if (alive) {
+        gameState.respawn();
+        this.scene.restart({ levelId: this.levelDef.id, mode: 'respawn' });
+      } else {
+        this.gameOver();
+      }
     });
+  }
+
+  /** First touch of a checkpoint flag: respawn here from now on. */
+  private reachCheckpoint(flag: Checkpoint): void {
+    if (this.dying || this.finished || this.player.dead) return;
+    if (!gameState.reachCheckpoint(flag.spawnX, flag.spawnY, flag.id)) return;
+
+    flag.activate(true);
+    playSfx('checkpoint');
+    this.burst(flag.x, flag.y - 20, 0x7ae2ff, 12);
+    bus.emit('toast', { text: flag.message ? `Checkpoint! ${flag.message}` : 'Checkpoint!' });
+  }
+
+  /**
+   * Tag coins and enemies with a stable key, and remove the ones already
+   * collected/stomped before the last checkpoint, so respawning cannot farm them.
+   */
+  private restoreClearedObjects(): void {
+    const tag = (group: Phaser.Physics.Arcade.Group, kind: string) => {
+      for (const child of [...group.getChildren()]) {
+        const object = child as Phaser.GameObjects.GameObject & { x: number; y: number };
+        const key = `${kind}@${Math.round(object.x)},${Math.round(object.y)}`;
+        object.setData('spawnKey', key);
+        if (gameState.isCleared(key)) object.destroy();
+      }
+    };
+    tag(this.groups.coins, 'coin');
+    tag(this.groups.enemies, 'enemy');
   }
 
   private gameOver(): void {
@@ -317,6 +426,7 @@ export class GameScene extends Phaser.Scene {
       coins: gameState.coins,
       score: gameState.score,
       lives: outcome === 'gameover' ? 0 : gameState.lives,
+      timeMs: gameState.elapsedMs,
     };
 
     this.scene.stop(SCENES.HUD);

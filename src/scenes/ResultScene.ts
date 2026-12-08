@@ -28,7 +28,7 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.background);
 
     this.add
-      .text(GAME.WIDTH / 2, 118, complete ? 'LEVEL COMPLETE' : 'GAME OVER', {
+      .text(GAME.WIDTH / 2, 110, complete ? 'LEVEL COMPLETE' : 'GAME OVER', {
         fontFamily: GAME.FONT,
         fontSize: '54px',
         fontStyle: 'bold',
@@ -40,7 +40,7 @@ export class ResultScene extends Phaser.Scene {
       .setDepth(DEPTH.overlay);
 
     this.add
-      .text(GAME.WIDTH / 2, 172, level?.name ?? data.levelId, {
+      .text(GAME.WIDTH / 2, 164, level?.name ?? data.levelId, {
         fontFamily: GAME.FONT,
         fontSize: '20px',
         color: '#eaf3ff',
@@ -48,34 +48,40 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);
 
-    const lines = complete
-      ? [
-          `Coins collected   ${data.coins}`,
-          `Score             ${data.score}`,
-          `Lives remaining   ${data.lives}`,
-        ]
-      : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
-
+    const rows: Array<[string, string]> = [
+      ['Coins', `${data.coins}`],
+      ['Score', `${data.score}`],
+      ...(complete ? ([['Lives left', `${data.lives}`]] as Array<[string, string]>) : []),
+      ['Time', formatTime(data.timeMs ?? 0)],
+    ];
+    const statStyle = { fontFamily: GAME.FONT, fontSize: '19px', lineSpacing: 8 };
     this.add
-      .text(GAME.WIDTH / 2, 236, lines.join('\n'), {
-        fontFamily: GAME.MONO,
-        fontSize: '17px',
-        color: '#dbe7ff',
-        align: 'center',
-        lineSpacing: 8,
+      .text(GAME.WIDTH / 2 - 14, 208, rows.map((r) => r[0]).join('\n'), {
+        ...statStyle,
+        color: '#9fb4cc',
+        align: 'right',
       })
-      .setOrigin(0.5, 0)
+      .setOrigin(1, 0)
+      .setDepth(DEPTH.overlay);
+    this.add
+      .text(GAME.WIDTH / 2 + 14, 208, rows.map((r) => r[1]).join('\n'), {
+        ...statStyle,
+        color: '#ffffff',
+        fontStyle: 'bold',
+        align: 'left',
+      })
+      .setOrigin(0, 0)
       .setDepth(DEPTH.overlay);
 
     if (complete && best) {
       this.add
         .text(
           GAME.WIDTH / 2,
-          316,
-          `best on this level   ${best.coins} coins  ·  ${best.score} pts`,
+          364,
+          `Best on this level: ${best.coins} coins · ${best.score} pts`,
           {
-            fontFamily: GAME.MONO,
-            fontSize: '13px',
+            fontFamily: GAME.FONT,
+            fontSize: '15px',
             color: '#9fb4cc',
           },
         )
@@ -84,17 +90,17 @@ export class ResultScene extends Phaser.Scene {
     }
 
     if (complete && next) {
-      new Button(this, GAME.WIDTH / 2, 392, `Next: ${next.name}`, {
+      new Button(this, GAME.WIDTH / 2, 404, `Next: ${next.name}`, {
         primary: true,
         onClick: () => this.startNext(next.id),
       });
-      new Button(this, GAME.WIDTH / 2, 452, 'Retry this level', { onClick: () => this.retry() });
+      new Button(this, GAME.WIDTH / 2, 460, 'Retry this level', { onClick: () => this.retry() });
     } else {
-      new Button(this, GAME.WIDTH / 2, 392, complete ? 'Back to level select' : 'Try again', {
+      new Button(this, GAME.WIDTH / 2, 404, complete ? 'Back to level select' : 'Try again', {
         primary: !complete,
         onClick: () => (complete ? this.toSelect() : this.retry()),
       });
-      new Button(this, GAME.WIDTH / 2, 452, 'Level select', { onClick: () => this.toSelect() });
+      new Button(this, GAME.WIDTH / 2, 460, 'Level select', { onClick: () => this.toSelect() });
     }
 
     this.add
@@ -102,9 +108,9 @@ export class ResultScene extends Phaser.Scene {
         GAME.WIDTH / 2,
         GAME.HEIGHT - 26,
         complete && next
-          ? 'ENTER  next      R  retry      ESC  level select'
-          : 'ENTER / ESC  level select      R  retry',
-        { fontFamily: GAME.MONO, fontSize: '12px', color: '#c9d6e8' },
+          ? 'Enter  next   ·   R  retry   ·   Esc  level select'
+          : 'Enter / Esc  level select   ·   R  retry',
+        { fontFamily: GAME.FONT, fontSize: '14px', color: '#c9d6e8' },
       )
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);
@@ -132,4 +138,10 @@ export class ResultScene extends Phaser.Scene {
     gameState.reset();
     this.scene.start(SCENES.LEVEL_SELECT);
   }
+}
+
+function formatTime(ms: number): string {
+  const tenths = Math.floor(ms / 100);
+  const secs = Math.floor(tenths / 10);
+  return `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}.${tenths % 10}`;
 }

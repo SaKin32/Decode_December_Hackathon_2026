@@ -4,6 +4,7 @@ import '@/content';
 
 import { GAME } from '@/config/game';
 import { TUNING } from '@/config/physics';
+import { installHiDpi } from '@/core/hiDpi';
 import { BootScene, PreloadScene, TitleScene } from '@/scenes/BootScene';
 import { GameScene } from '@/scenes/GameScene';
 import { HudScene } from '@/scenes/HudScene';
@@ -11,11 +12,13 @@ import { LevelSelectScene } from '@/scenes/LevelSelectScene';
 import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
 
+installHiDpi();
+
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
   parent: 'game',
-  width: GAME.WIDTH,
-  height: GAME.HEIGHT,
+  width: GAME.WIDTH * GAME.RENDER_SCALE,
+  height: GAME.HEIGHT * GAME.RENDER_SCALE,
   backgroundColor: '#0d1117',
   pixelArt: true,
   roundPixels: true,

@@ -14,6 +14,7 @@ describe('Frostbound Castle expansion', () => {
     expect(getLevel('2-2')?.theme).toBe('frost');
     expect(nextLevel('1-2')?.id).toBe('2-1');
     expect(nextLevel('2-1')?.id).toBe('2-2');
+    expect(nextLevel('2-2')).toBeUndefined();
   });
 
   it('validates both Frostbound Castle levels with zero errors or warnings', () => {

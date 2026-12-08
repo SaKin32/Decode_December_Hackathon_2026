@@ -70,6 +70,13 @@ export class LevelManager {
     return this.solidGrid.has(`${col},${row}`);
   }
 
+  /** Frost levels are built from snowy castle stone, everything else from grass. */
+  private tileTexture(exposedTop: boolean): string {
+    if (this.def.theme === 'frost') return exposedTop ? TEX.tileSnow : TEX.tileStone;
+    if (this.def.theme === 'cave') return TEX.tileStone;
+    return exposedTop ? TEX.tileGrass : TEX.tileDirt;
+  }
+
   private kindAt(x: number, y: number): TileKind | null {
     const row = this.def.map[y];
     if (!row) return null;
@@ -90,9 +97,7 @@ export class LevelManager {
           case 'solid': {
             this.solidGrid.add(`${x},${y}`);
             const exposedTop = this.kindAt(x, y - 1) !== 'solid';
-            this.scene.add
-              .image(px, py, exposedTop ? TEX.tileGrass : TEX.tileDirt)
-              .setDepth(DEPTH.tiles);
+            this.scene.add.image(px, py, this.tileTexture(exposedTop)).setDepth(DEPTH.tiles);
             break;
           }
           case 'oneway':

@@ -14,6 +14,7 @@ export type SfxName =
   | 'iceCrack'
   | 'iceShatter'
   | 'icicleFall'
+  | 'checkpoint'
   | 'win';
 
 const MUTE_KEY = 'decodify.muted.v1';
@@ -125,6 +126,11 @@ export function playSfx(name: SfxName): void {
         break;
       case 'icicleFall':
         tone(audio, 1050, 480, 0.14, 'sine', 0.09);
+        break;
+      case 'checkpoint':
+        tone(audio, 392, 392, 0.09, 'triangle', 0.12, 0);
+        tone(audio, 587, 587, 0.09, 'triangle', 0.12, 0.08);
+        tone(audio, 784, 784, 0.16, 'sine', 0.12, 0.16);
         break;
       case 'win':
         tone(audio, 523, 523, 0.1, 'triangle', 0.14, 0);

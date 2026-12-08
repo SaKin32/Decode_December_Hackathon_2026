@@ -88,4 +88,6 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  /** Level timer in ms (survives respawns). */
+  timeMs?: number;
 }
