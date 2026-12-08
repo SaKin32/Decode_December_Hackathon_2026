@@ -49,7 +49,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'frost';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -58,6 +58,7 @@ export interface Theme {
   hillNear: number;
   cloud: number;
   accent: number;
+  snow?: boolean;
 }
 
 /** Payloads for the global event bus. Add your own events here. */
@@ -77,6 +78,7 @@ export interface GameEvents {
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
   'tuning:changed': { key: string; value: number };
+  'audio:muted': { muted: boolean };
 }
 
 /** Result handed to the ResultScene. */

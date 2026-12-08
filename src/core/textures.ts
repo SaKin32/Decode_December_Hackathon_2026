@@ -22,6 +22,8 @@ export const TEX = {
   spring: 'spring',
   spike: 'spike',
   platform: 'platform',
+  crumblingIce: 'crumbling-ice',
+  icicle: 'icicle',
   particle: 'particle',
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
@@ -185,6 +187,89 @@ function drawPlatform(ctx: Ctx): void {
     circle(ctx, x, 11, 2);
     ctx.fill();
   });
+}
+
+function drawCrumblingIce(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  // Base icy block
+  ctx.fillStyle = '#5ab4e6';
+  rounded(ctx, 1, 2, 30, 24, 4);
+  ctx.fill();
+  // Frosty top highlight
+  ctx.fillStyle = '#c8f1ff';
+  rounded(ctx, 2, 2, 28, 7, 3);
+  ctx.fill();
+  // Deeper shadow at bottom
+  ctx.fillStyle = '#337aa8';
+  ctx.fillRect(3, 21, 26, 4);
+  // Crisp fracture lines
+  ctx.strokeStyle = '#184466';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(9, 4);
+  ctx.lineTo(13, 12);
+  ctx.lineTo(10, 19);
+  ctx.moveTo(22, 6);
+  ctx.lineTo(19, 14);
+  ctx.lineTo(24, 21);
+  ctx.stroke();
+  // Subtle outline
+  ctx.strokeStyle = 'rgba(18, 44, 68, 0.7)';
+  ctx.lineWidth = 1;
+  rounded(ctx, 1.5, 2.5, 29, 23, 4);
+  ctx.stroke();
+}
+
+function drawIcicle(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  // Ceiling mount
+  ctx.fillStyle = '#3b6d96';
+  ctx.fillRect(4, 0, 24, 5);
+  ctx.fillStyle = '#9ee4ff';
+  ctx.fillRect(6, 1, 20, 2);
+
+  // Main central icicle
+  ctx.fillStyle = '#6ec8f5';
+  ctx.beginPath();
+  ctx.moveTo(8, 5);
+  ctx.lineTo(16, 30);
+  ctx.lineTo(24, 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Bright left facet
+  ctx.fillStyle = '#d4f5ff';
+  ctx.beginPath();
+  ctx.moveTo(9, 5);
+  ctx.lineTo(16, 28);
+  ctx.lineTo(16, 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Side mini-spikes
+  ctx.fillStyle = '#89d6fa';
+  ctx.beginPath();
+  ctx.moveTo(4, 5);
+  ctx.lineTo(7, 16);
+  ctx.lineTo(10, 5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.moveTo(22, 5);
+  ctx.lineTo(25, 15);
+  ctx.lineTo(28, 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Dark outline on main spike
+  ctx.strokeStyle = 'rgba(18, 44, 68, 0.75)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(8, 5);
+  ctx.lineTo(16, 30);
+  ctx.lineTo(24, 5);
+  ctx.stroke();
 }
 
 /* ------------------------------------------------------------------- items */
@@ -436,6 +521,8 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.spike, 32, 32, drawSpike);
   makeCanvas(scene, TEX.spring, 32, 32, drawSpring);
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
+  makeCanvas(scene, TEX.crumblingIce, 32, 32, drawCrumblingIce);
+  makeCanvas(scene, TEX.icicle, 32, 32, drawIcicle);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);

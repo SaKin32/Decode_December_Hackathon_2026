@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
+import { TEX } from '@/core/textures';
 import type { Theme } from '@/types';
 
 /**
@@ -8,6 +9,23 @@ import type { Theme } from '@/types';
  */
 export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: number): void {
   scene.cameras.main.setBackgroundColor(theme.sky);
+
+  // Twinkling stars on dark themes
+  if (theme.sky < 0x200000) {
+    const stars = scene.add
+      .graphics()
+      .setScrollFactor(0.05)
+      .setDepth(DEPTH.hills - 2);
+    let s = 17;
+    for (let i = 0; i < 45; i++) {
+      s = (s * 31 + 13) % 997;
+      const sx = (s / 997) * (widthPx * 0.1 + GAME.WIDTH);
+      const sy = ((s * 7) % 260) + 16;
+      const alpha = 0.25 + ((s % 5) * 0.12);
+      stars.fillStyle(0xe6f4ff, alpha);
+      stars.fillRect(sx, sy, 2, 2);
+    }
+  }
 
   // Sun / moon, pinned to the camera.
   const sun = scene.add
@@ -44,5 +62,23 @@ export function createBackground(scene: Phaser.Scene, theme: Theme, widthPx: num
     const y = 70 + ((seed = (seed * 7 + 5) % 11) / 11) * 110;
     clouds.fillEllipse(x, y, 150, 34);
     clouds.fillEllipse(x + 50, y - 12, 100, 30);
+  }
+
+  // Ambient snowfall for Frostbound Castle levels
+  if (theme.snow) {
+    const emitter = scene.add.particles(0, 0, TEX.particle, {
+      x: { min: 0, max: GAME.WIDTH },
+      y: -10,
+      lifespan: 4800,
+      speedY: { min: 35, max: 75 },
+      speedX: { min: -18, max: 12 },
+      scale: { start: 0.45, end: 0.2 },
+      alpha: { start: 0.7, end: 0.1 },
+      tint: 0xdff6ff,
+      frequency: 110,
+      quantity: 1,
+    });
+    emitter.setScrollFactor(0);
+    emitter.setDepth(DEPTH.clouds + 1);
   }
 }
