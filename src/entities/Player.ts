@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
 import { TUNING } from '@/config/physics';
+import { playSfx } from '@/core/sfx';
 import { input } from '@/systems/InputManager';
 import { approach } from '@/utils/math';
 import type { PlayerSpec } from '@/content/player';
@@ -96,9 +97,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.buffer = 0;
         this.coyote = 0;
         this.jumpCutDone = false;
+        playSfx('jump');
       } else if (this.tryAirJump()) {
         this.buffer = 0;
         this.jumpCutDone = false;
+        playSfx('jump');
       }
     }
 

@@ -4,10 +4,13 @@ import { TUNING } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { createBackground } from '@/core/background';
 import { bus } from '@/core/EventBus';
+import { playSfx, toggleMute } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { createPlayer } from '@/content/player';
 import type { Coin } from '@/entities/Coin';
+import { CrumblingIce } from '@/entities/CrumblingIce';
 import type { Enemy } from '@/entities/Enemy';
+import { FallingIcicle } from '@/entities/FallingIcicle';
 import type { MovingPlatform } from '@/entities/MovingPlatform';
 import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
@@ -26,6 +29,7 @@ export interface WorldGroups {
   npcs: Phaser.Physics.Arcade.StaticGroup;
   springs: Phaser.Physics.Arcade.StaticGroup;
   hazards: Phaser.Physics.Arcade.StaticGroup;
+  icicles: Phaser.Physics.Arcade.Group;
   platforms: Phaser.Physics.Arcade.Group;
 }
 
@@ -82,6 +86,7 @@ export class GameScene extends Phaser.Scene {
       npcs: this.physics.add.staticGroup(),
       springs: this.physics.add.staticGroup(),
       hazards: this.physics.add.staticGroup(),
+      icicles: this.physics.add.group({ allowGravity: false }),
       platforms: this.physics.add.group({ allowGravity: false }),
     };
 
@@ -143,7 +148,15 @@ export class GameScene extends Phaser.Scene {
   private setupCollisions(): void {
     this.physics.add.collider(this.player, this.level.solids);
     this.physics.add.collider(this.player, this.level.oneways);
-    this.physics.add.collider(this.player, this.groups.platforms);
+    this.physics.add.collider(this.player, this.groups.platforms, (_p, object) => {
+      if (
+        object instanceof CrumblingIce &&
+        this.player.body.blocked.down &&
+        this.player.body.bottom <= object.body.top + 8
+      ) {
+        object.trigger();
+      }
+    });
 
     this.physics.add.collider(this.groups.enemies, this.level.solids);
     this.physics.add.collider(this.groups.enemies, this.level.oneways);
@@ -160,6 +173,14 @@ export class GameScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.groups.hazards, () => {
       this.killPlayer();
+    });
+
+    this.physics.add.collider(this.groups.icicles, this.level.solids, (object) => {
+      if (object instanceof FallingIcicle) object.shatter();
+    });
+
+    this.physics.add.overlap(this.player, this.groups.icicles, (_p, object) => {
+      if (object instanceof FallingIcicle && object.isDangerous()) this.killPlayer();
     });
 
     this.physics.add.overlap(this.player, this.groups.springs, (_p, object) => {
@@ -187,6 +208,11 @@ export class GameScene extends Phaser.Scene {
       if (!this.tuning) this.tuning = new TuningPanel(this);
       this.tuning.toggle();
     });
+    this.input.keyboard?.on('keydown-M', () => {
+      const nowMuted = toggleMute();
+      bus.emit('audio:muted', { muted: nowMuted });
+      bus.emit('toast', { text: nowMuted ? 'Sound muted (M)' : 'Sound enabled (M)' });
+    });
   }
 
   /* ------------------------------------------------------- interaction */
@@ -194,6 +220,7 @@ export class GameScene extends Phaser.Scene {
   private handleCoin(coin: Coin): void {
     if (!coin.collect()) return;
     gameState.addCoin();
+    playSfx('coin');
     this.burst(coin.x, coin.y, 0xffd166, 6);
   }
 
@@ -207,12 +234,14 @@ export class GameScene extends Phaser.Scene {
       enemy.kill();
       player.bounce();
       gameState.addScore(enemy.points);
+      playSfx('stomp');
       this.burst(enemy.x, enemy.y, 0x9a6cff, 8);
       this.cameras.main.shake(70, 0.0035);
       return;
     }
 
     if (!player.hurt(enemy.x, this.time.now)) return;
+    playSfx('hurt');
     this.burst(player.x, player.y, 0xff6b6b, 5);
     if (!gameState.loseLife()) this.gameOver();
   }
@@ -223,6 +252,7 @@ export class GameScene extends Phaser.Scene {
     if (player.body.velocity.y < -50 || !spring.canTrigger()) return;
     spring.trigger();
     player.springBounce();
+    playSfx('spring');
     this.burst(spring.x, spring.y - 8, 0xff8ba5, 6);
   }
 
@@ -233,6 +263,7 @@ export class GameScene extends Phaser.Scene {
     this.dying = true;
 
     this.player.kill();
+    playSfx('hurt');
     const alive = gameState.loseLife();
     this.cameras.main.shake(140, 0.009);
 
@@ -269,6 +300,7 @@ export class GameScene extends Phaser.Scene {
       lives: gameState.lives,
     });
 
+    playSfx('win');
     this.burst(this.player.x, this.player.y - 24, 0x7ef2d0, 18);
     this.cameras.main.flash(180, 255, 255, 255);
 

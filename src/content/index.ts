@@ -1,5 +1,7 @@
 import { registerEntity } from '@/core/Registry';
 import { Coin } from '@/entities/Coin';
+import { CrumblingIce } from '@/entities/CrumblingIce';
+import { FallingIcicle } from '@/entities/FallingIcicle';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
@@ -46,6 +48,21 @@ registerEntity('npc.keeper', (scene, spec) => {
 });
 
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */
+
+registerEntity('platform.crumbling', (scene, spec) => {
+  return new CrumblingIce(scene, spec.x, spec.y, {
+    crumbleMs: spec.crumbleMs !== undefined ? Number(spec.crumbleMs) : undefined,
+    respawnMs: spec.respawnMs !== undefined ? Number(spec.respawnMs) : undefined,
+  });
+});
+
+registerEntity('hazard.icicle', (scene, spec) => {
+  return new FallingIcicle(scene, spec.x, spec.y, {
+    triggerRangeX: spec.triggerRangeX !== undefined ? Number(spec.triggerRangeX) : undefined,
+    triggerRangeY: spec.triggerRangeY !== undefined ? Number(spec.triggerRangeY) : undefined,
+    respawnMs: spec.respawnMs !== undefined ? Number(spec.respawnMs) : undefined,
+  });
+});
 
 // TODO(workshop): register your NPC here (challenge 1).
 // TODO(workshop): register your enemy here (challenge 2).
