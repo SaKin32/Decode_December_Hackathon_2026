@@ -115,7 +115,7 @@ tests/unit/
 
 ## Frostbound Castle Expansion (Hackathon Entry)
 
-**Live Playable Build:** https://decode-december-hackathon-2026.vercel.app  
+**Live Playable Build:** https://decodify-frostbound.vercel.app  
 **Quick Judge Walkthrough:** Open the live link (or `npm run dev`), press `Enter` twice to reach Level Select, and press **`U`** to unlock all 4 stages immediately—including **World 2: Frostbound Castle (`2-1` & `2-2`)**.
 
 ### Added Levels (World 2: Frostbound Castle)
