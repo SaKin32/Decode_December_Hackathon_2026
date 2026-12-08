@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { bus } from '@/core/EventBus';
+import { isMuted, toggleMute } from '@/core/sfx';
 import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
@@ -16,7 +17,11 @@ export class HudScene extends Phaser.Scene {
   private coinsText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
+  private timerText!: Phaser.GameObjects.Text;
+  private muteText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
+  private elapsedMs = 0;
+  private timerActive = true;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
   private levelId = '';
@@ -47,20 +52,46 @@ export class HudScene extends Phaser.Scene {
       .setOrigin(0, 0.5)
       .setDepth(DEPTH.hud);
 
+    this.elapsedMs = 0;
+    this.timerActive = true;
+
     this.add
-      .text(GAME.WIDTH / 2, 16, level?.name ?? '', {
+      .text(GAME.WIDTH / 2, 12, `${level?.id ?? ''} · ${level?.name ?? ''}`, {
         fontFamily: GAME.FONT,
-        fontSize: '17px',
+        fontSize: '16px',
         color: '#ffffff',
       })
       .setOrigin(0.5, 0)
       .setDepth(DEPTH.hud)
       .setShadow(0, 2, '#00000088', 3);
 
+    this.timerText = this.add
+      .text(GAME.WIDTH / 2, 34, '00:00.0', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: '#9ee4ff',
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(DEPTH.hud);
+
     this.livesText = this.add
-      .text(GAME.WIDTH - 62, 27, '', { fontFamily: GAME.FONT, fontSize: '20px', color: '#ff8ba5' })
+      .text(GAME.WIDTH - 122, 27, '', { fontFamily: GAME.FONT, fontSize: '20px', color: '#ff8ba5' })
       .setOrigin(1, 0.5)
       .setDepth(DEPTH.hud);
+
+    this.muteText = this.add
+      .text(GAME.WIDTH - 78, 27, isMuted() ? 'SFX OFF' : 'SFX ON', {
+        fontFamily: GAME.MONO,
+        fontSize: '12px',
+        color: isMuted() ? '#9fb4cc' : '#7ef2d0',
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.hud)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => {
+        const nowMuted = toggleMute();
+        bus.emit('audio:muted', { muted: nowMuted });
+      });
 
     this.add
       .text(GAME.WIDTH - 24, 27, '❚❚', {
@@ -93,6 +124,10 @@ export class HudScene extends Phaser.Scene {
       bus.on('coins:changed', () => this.refreshStats()),
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('lives:changed', () => this.refreshStats()),
+      bus.on('audio:muted', ({ muted }) => this.refreshMute(muted)),
+      bus.on('level:complete', () => {
+        this.timerActive = false;
+      }),
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
@@ -110,6 +145,24 @@ export class HudScene extends Phaser.Scene {
       this.touch?.destroy();
       this.touch = undefined;
     });
+  }
+
+  override update(_time: number, delta: number): void {
+    if (!this.timerActive || this.scene.isPaused(SCENES.GAME)) return;
+    this.elapsedMs += delta;
+    const totalTenths = Math.floor(this.elapsedMs / 100);
+    const tenths = totalTenths % 10;
+    const totalSecs = Math.floor(totalTenths / 10);
+    const secs = totalSecs % 60;
+    const mins = Math.floor(totalSecs / 60);
+    const mm = String(mins).padStart(2, '0');
+    const ss = String(secs).padStart(2, '0');
+    this.timerText.setText(`${mm}:${ss}.${tenths}`);
+  }
+
+  private refreshMute(muted: boolean): void {
+    this.muteText.setText(muted ? 'SFX OFF' : 'SFX ON');
+    this.muteText.setColor(muted ? '#9fb4cc' : '#7ef2d0');
   }
 
   private refreshStats(): void {
