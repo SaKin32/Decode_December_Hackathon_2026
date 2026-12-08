@@ -27,6 +27,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   create(): void {
+    this.cards = [];
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH);
 
@@ -51,8 +52,9 @@ export class LevelSelectScene extends Phaser.Scene {
 
     let worldIndex = 0;
     for (const world of WORLDS) {
+      const worldY = 142 + worldIndex * 194;
       this.add
-        .text(GAME.WIDTH / 2, 168 + worldIndex * 210, world.name, {
+        .text(GAME.WIDTH / 2, worldY, world.name, {
           fontFamily: GAME.MONO,
           fontSize: '14px',
           color: '#ffe9a8',
@@ -60,7 +62,7 @@ export class LevelSelectScene extends Phaser.Scene {
         .setOrigin(0.5);
 
       world.levels.forEach((level, localIndex) => {
-        this.createCard(world, level, localIndex, 168 + worldIndex * 210 + 108);
+        this.createCard(world, level, localIndex, worldY + 94);
       });
       worldIndex += 1;
     }
@@ -99,7 +101,7 @@ export class LevelSelectScene extends Phaser.Scene {
   private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
     const unlocked = save.isUnlocked(level.id);
     const width = 230;
-    const height = 168;
+    const height = 146;
     const gap = 34;
     const total = world.levels.length * width + (world.levels.length - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
