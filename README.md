@@ -107,6 +107,42 @@ tests/unit/
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | Playwright smoke tests (`npx playwright install chromium` once) |
 | `npm run validate` | Validate every level JSON |
+| `npm run format` | Run Prettier across the project |
+
+## Deploying (optional)
+
+`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
+
+## Frostbound Castle Expansion (Hackathon Entry)
+
+**Live Playable Build:** https://decode-december-hackathon-2026.vercel.app  
+**Quick Judge Walkthrough:** Open the live link (or `npm run dev`), press `Enter` twice to reach Level Select, and press **`U`** to unlock all 4 stages immediately—including **World 2: Frostbound Castle (`2-1` & `2-2`)**.
+
+### Added Levels (World 2: Frostbound Castle)
+- **2-1 "Frostgate Approach"** (`src/levels/world2/2-1.json`, 64×16 tiles): Introduces the `frost` theme (winter night sky, twinkling stars, ambient snowfall), `Frostwatch` NPC dialogue, `platform.crumbling` ice bridges over chasms, `hazard.icicle` ceiling traps with clear flat-floor telegraphing, and a spring + moving-platform finale.
+- **2-2 "Icicle Spire"** (`src/levels/world2/2-2.json`, 68×18 tiles): A vertical spire ascent featuring `Frostsmith` NPC lore, an icicle gauntlet, spring-assisted `platform.crumbling` staircases, moving platforms, and combined ice-bridge + icicle timing before the summit goal.
+
+### Original Mechanics (Custom Entities)
+- **Crumbling Ice (`src/entities/CrumblingIce.ts`, `"platform.crumbling"`)**:
+  - Registered via `registerEntity` in `src/content/index.ts` and collided in `GameScene`.
+  - When the player lands on top, it plays an ice-crack synth SFX, wobbles for `520 ms` as a visual telegraph, then shatters into frost particles and disables its physics body (`alpha: 0.16` ghost outline).
+  - Safely reforms after `2500 ms`—checking player overlap bounds first so the player can never get stuck inside a respawning block.
+- **Falling Icicle (`src/entities/FallingIcicle.ts`, `"hazard.icicle"`)**:
+  - Ceiling-mounted hazard using a dedicated `icicles` physics group in `GameScene`.
+  - Detects when the player passes underneath (`triggerRangeX: 68 px`, `triggerRangeY: 260 px`), plays a warning sound and rattles for `280 ms`, then drops under gravity and shatters on solid ground before regrowing after `3000 ms`.
+
+### Visual Polish, Synth Audio, and UX Improvements
+- **Frostbound Visuals (`src/config/theme.ts`, `src/core/textures.ts`, `src/core/background.ts`)**: Added `THEMES.frost`, procedural Canvas 2D sprites for `crumbling-ice` and `icicle`, twinkling stars on dark skies, and ambient snowfall particles.
+- **Procedural Synth Audio (`src/core/sfx.ts`)**: Zero-dependency Web Audio API synthesizer for jump, coin, stomp, hurt, spring, ice crack, ice shatter, icicle drop, and level completion. Press **`M`** or click **`SFX ON/OFF`** in the HUD to toggle mute (persisted in `localStorage` under `decodify.muted.v1`).
+- **HUD & Level Select Fixes (`src/scenes/HudScene.ts`, `src/scenes/LevelSelectScene.ts`)**: Added a live speedrun timer (`MM:SS.t`), level ID header, and clickable mute badge to the HUD; fixed `LevelSelectScene.create()` to clear `this.cards` on restart (fixing a starter bug when pressing `U`) and adjusted multi-world spacing so World 1 and World 2 both fit cleanly within `960×540`.
+
+### Verification & Testing
+- **`npm run check`**: Passes Decodify identity check, secret scan, `npm run validate` (4/4 levels valid, 0 warnings), `tsc --noEmit` (strict TypeScript), `vitest run` (5 test files, 29/29 unit tests including `tests/unit/frostbound.test.ts`), and `vite build`.
+- **`npm run test:e2e`**: 3/3 Playwright Chromium smoke tests pass, verifying `1-1` → `1-2`, `U` unlock shortcut, `2-1` → `2-2`, pause/resume (`P`/`Esc`), mute (`M`), and restart (`R`) with zero console or page errors.
+- **Offline Behavior**: 100% self-contained with no external API or AI gateway dependency; boots and plays completely offline.
+
+### Asset & Audio Credits
+- All sprites, tiles, particles, and sound effects are procedurally generated at runtime via the Canvas 2D API and Web Audio API (no external third-party assets).
 
 ## Note for organizers and judges
 
