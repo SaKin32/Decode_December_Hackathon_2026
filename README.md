@@ -28,6 +28,7 @@ The game must remain named **Decodify** across the title screen, browser tab (`i
 | Pause | `Esc` or `P` |
 | Restart level | `R` |
 | Unlock all levels (Level Select) | `U` |
+| Mute / unmute synth SFX | `M` (or click `SFX ON/OFF` in HUD) |
 | Tuning panel | `~` (backtick) |
 | Erase saved progress | `R` twice on the title screen |
 
@@ -120,6 +121,23 @@ Run `npm run check` before submitting. It verifies that the `Decodify` name is i
 ## Deploying (optional)
 
 `vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
+
+## Frostbound Castle Expansion (Hackathon Entry)
+
+### Added Levels (World 2: Frostbound Castle)
+- **2-1 "Frostgate Approach"** (`src/levels/world2/2-1.json`): Introduces the `frost` theme (winter night sky, stars, ambient snowfall), `Frostwatch` NPC dialogue, `platform.crumbling` bridges over chasms, and `hazard.icicle` ceiling traps.
+- **2-2 "Icicle Spire"** (`src/levels/world2/2-2.json`): Vertical spire ascent combining springs, moving platforms, crumbling ice staircases, and baited falling icicles.
+
+### Original Mechanics
+- **Crumbling Ice (`src/entities/CrumblingIce.ts`, `"platform.crumbling"`)**: Fragile ice blocks that crack and wobble when the player lands on top, shatter into frost particles after `520 ms`, and safely reform after `2500 ms` (waiting if the player overlaps the respawn zone).
+- **Falling Icicle (`src/entities/FallingIcicle.ts`, `"hazard.icicle"`)**: Ceiling-mounted icicles that detect the player passing below, rattle as a `280 ms` telegraph, drop under gravity, shatter on solid ground, and regrow after `3000 ms`.
+
+### Polish, Audio, and HUD
+- **Procedural Synth Audio (`src/core/sfx.ts`)**: Zero-dependency Web Audio API sound effects for jumping, collecting coins, stomping enemies, springs, hurt, ice cracking/shattering, icicle drops, and level completion. Press `M` or click `SFX ON/OFF` in the HUD to mute/unmute (persisted in `localStorage`).
+- **Frostbound Visuals & HUD (`src/config/theme.ts`, `src/core/textures.ts`, `src/core/background.ts`, `src/scenes/HudScene.ts`)**: Added `frost` theme with twinkling stars and snowfall particles, procedural Canvas 2D textures for crumbling ice and icicles, and a live level speedrun timer (`MM:SS.t`) + mute status in the HUD.
+
+### Asset & Audio Credits
+- All sprites, tiles, particles, and sound effects are procedurally generated at runtime via the Canvas 2D API and Web Audio API (no external third-party assets).
 
 ## Note for organizers and judges
 

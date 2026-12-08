@@ -112,3 +112,73 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
   expect(await activeScenes(page)).toContain('Hud');
   expect(errors, errors.join('\n')).toEqual([]);
 });
+
+test('U unlocks Frostbound Castle levels and 2-1 -> 2-2 play without errors', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootToTitle(page);
+
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  expect(await activeScenes(page)).toContain('LevelSelect');
+
+  // Judge shortcut U unlocks all levels including 2-1 and 2-2
+  await page.keyboard.press('u');
+  await page.waitForFunction(() => {
+    const save = JSON.parse(localStorage.getItem('decodify.save.v1') ?? 'null');
+    return Array.isArray(save?.unlocked) && save.unlocked.includes('2-1');
+  });
+  await page.waitForTimeout(500);
+
+  // Quick-play 2-1 (index 2 -> Digit3)
+  await page.keyboard.press('Digit3');
+  await page.waitForFunction(
+    () => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      const scene = game.scene.getScene('Game');
+      return game.scene.isActive('Game') && scene?.levelDef?.id === '2-1';
+    },
+    null,
+    { timeout: 8000 },
+  );
+
+  // Exercise movement, mute toggle (M), pause/resume (P/Esc), and restart (R)
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Space');
+  await page.keyboard.up('ArrowRight');
+  await page.keyboard.press('m');
+  await page.keyboard.press('p');
+  await expect.poll(() => activeScenes(page)).toContain('Pause');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => activeScenes(page)).not.toContain('Pause');
+  await page.keyboard.press('r');
+  await page.waitForTimeout(400);
+  await expect.poll(() => activeScenes(page)).toContain('Game');
+
+  // Complete 2-1 and advance to 2-2
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    scene.player.body.reset(scene.level.goal.x, scene.level.goal.y - 30);
+  });
+
+  await page.waitForFunction(
+    () => (window as { __DECODIFY__?: any }).__DECODIFY__.scene.isActive('Result'),
+    null,
+    { timeout: 8000 },
+  );
+
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(
+    () => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      const scene = game.scene.getScene('Game');
+      return game.scene.isActive('Game') && scene?.levelDef?.id === '2-2';
+    },
+    null,
+    { timeout: 8000 },
+  );
+
+  expect(await activeScenes(page)).toContain('Hud');
+  expect(errors, errors.join('\n')).toEqual([]);
+});
