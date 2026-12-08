@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME } from '@/config/game';
+import { DEPTH, GAME } from '@/config/game';
 
 export interface ButtonOptions {
   width?: number;
@@ -48,6 +48,7 @@ export class Button extends Phaser.GameObjects.Container {
       options.onClick();
     });
 
+    this.setDepth(DEPTH.overlay);
     scene.add.existing(this);
   }
 
